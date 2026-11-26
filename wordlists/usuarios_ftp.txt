@@ -1,0 +1,7 @@
+msfadmin
+admin
+ftp
+root
+user
+service
+anonymous
