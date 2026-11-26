@@ -1,4 +1,4 @@
-# Ataque de Força Bruta com Medusa — Kali Linux + Metasploitable 2 + DVWA
+# Ataque de Força Bruta com Medusa (Kali Linux + Metasploitable 2 + DVWA)
 
 Projeto feito para o desafio de código da DIO, sobre ataques de força bruta. A ideia foi montar um laboratório simples em casa, com duas máquinas virtuais isoladas, e testar na prática os ataques que a gente viu nas aulas: FTP, formulário web (DVWA) e SMB.
 
@@ -8,8 +8,8 @@ Projeto feito para o desafio de código da DIO, sobre ataques de força bruta. A
 
 Usei o VirtualBox com duas VMs:
 
-- **Kali Linux** — a máquina atacante, de onde rodei o Nmap e o Medusa;
-- **Metasploitable 2** — o alvo, uma distribuição Linux cheia de falhas de propósito, usada só para estudo.
+- **Kali Linux**: a máquina atacante, de onde rodei o Nmap e o Medusa;
+- **Metasploitable 2**: o alvo, uma distribuição Linux cheia de falhas de propósito, usada só para estudo.
 
 Em vez de rede Host-only (que não consegui configurar direito no meu VirtualBox), usei uma **rede interna** (Internal Network) com o nome `labattack`, configurada nas duas VMs, e defini os IPs manualmente:
 
@@ -31,9 +31,9 @@ sudo nmap -sV -p 21,22,80,139,445 192.168.100.10
 ![Resultado do Nmap](images/02-nmap-scan.png)
 
 Encontrei:
-- **FTP** (porta 21, vsftpd 2.3.4 — uma versão antiga e vulnerável, inclusive com backdoor conhecido)
+- **FTP** (porta 21, vsftpd 2.3.4, uma versão antiga e vulnerável, inclusive com backdoor conhecido)
 - **SSH** (porta 22)
-- **HTTP** (porta 80 — é onde o DVWA fica hospedado)
+- **HTTP** (porta 80, onde o DVWA fica hospedado)
 - **SMB** (portas 139 e 445, Samba)
 
 Esses foram os três alvos dos ataques: FTP, o formulário de login do DVWA, e o SMB.
@@ -80,11 +80,11 @@ ftp 192.168.100.10
 
 ![Login manual no FTP confirmando o acesso](images/04-ftp-login-manual.png)
 
-Deu `230 Login successful` — a credencial `msfadmin/msfadmin` realmente dá acesso ao servidor.
+Deu `230 Login successful`. A credencial `msfadmin/msfadmin` realmente dá acesso ao servidor.
 
 ## 3. Automatizando tentativas no formulário do DVWA
 
-O DVWA tem um módulo próprio chamado "Brute Force", feito justamente pra treinar esse tipo de ataque. Antes de automatizar, entrei no DVWA (`admin`/`password`, que é o login padrão) e mudei o nível de segurança para **Low**, na seção "DVWA Security" — assim não entra em jogo nenhuma proteção extra (tipo token CSRF), o que deixa o cenário mais simples de entender:
+O DVWA tem um módulo próprio chamado "Brute Force", feito justamente pra treinar esse tipo de ataque. Antes de automatizar, entrei no DVWA (`admin`/`password`, que é o login padrão) e mudei o nível de segurança para **Low**, na seção "DVWA Security". Assim não entra em jogo nenhuma proteção extra (tipo token CSRF), o que deixa o cenário mais simples de entender:
 
 ![DVWA com segurança em Low](images/05-dvwa-security-low.png)
 
@@ -94,7 +94,7 @@ Esse formulário envia os dados via GET, então a URL fica assim quando você te
 http://192.168.100.10/dvwa/vulnerabilities/brute/?username=admin&password=senha&Login=Login
 ```
 
-Como a página exige estar logado, também precisei pegar o cookie de sessão (`PHPSESSID`) do navegador — peguei pelo F12 → Storage → Cookies — e passar ele junto no comando do Medusa, pra simular que o ataque está vindo de dentro da mesma sessão autenticada:
+Como a página exige estar logado, também precisei pegar o cookie de sessão (`PHPSESSID`) do navegador, pelo F12 → Storage → Cookies, e passar ele junto no comando do Medusa, pra simular que o ataque está vindo de dentro da mesma sessão autenticada:
 
 ```bash
 medusa -h 192.168.100.10 -u admin -P senhas_dvwa.txt -M web-form \
@@ -168,7 +168,7 @@ medusa -h 192.168.100.10 -U usuarios_smb.txt -P senhas_comuns.txt -M smbnt -t 4
 
 ## O que aprendi
 
-Montar esse laboratório deixou bem claro por que senhas fracas e serviços antigos são um problema tão grande. Em nenhum dos três casos (FTP, DVWA, SMB) foi preciso de nada sofisticado — só listas de senha simples e um pouco de paciência. A parte mais interessante foi perceber que cada serviço pede uma abordagem diferente: no FTP é só usuário e senha, no DVWA tive que lidar com cookie de sessão e nível de segurança, e no SMB o primeiro passo nem foi "quebrar senha", foi descobrir que dava pra listar os usuários de graça.
+Montar esse laboratório deixou bem claro por que senhas fracas e serviços antigos são um problema tão grande. Em nenhum dos três casos (FTP, DVWA, SMB) foi preciso de nada sofisticado, só listas de senha simples e um pouco de paciência. A parte mais interessante foi perceber que cada serviço pede uma abordagem diferente: no FTP é só usuário e senha, no DVWA tive que lidar com cookie de sessão e nível de segurança, e no SMB o primeiro passo nem foi "quebrar senha", foi descobrir que dava pra listar os usuários de graça.
 
 ## Como se proteger
 
