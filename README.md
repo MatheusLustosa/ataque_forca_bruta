@@ -1,4 +1,4 @@
-# Ataque de Força Bruta com Medusa — Kali Linux + Metasploitable 2 + DVWA
+# Ataque de Força Bruta com Medusa, Kali Linux + Metasploitable 2 + DVWA
 
 Projeto feito para o desafio de código da DIO, sobre ataques de força bruta. A ideia foi montar um laboratório simples em casa, com duas máquinas virtuais isoladas, e testar na prática os ataques que a gente viu nas aulas: FTP, formulário web (DVWA) e SMB.
 
